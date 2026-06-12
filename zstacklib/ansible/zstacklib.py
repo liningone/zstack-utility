@@ -2225,6 +2225,14 @@ def install_release_on_host(is_rpm, host_info, host_post_info):
     else:
         src_pkg = '/opt/zstack-dvd/{0}/{1}/Packages/zstack-release_{1}_all.deb'.format(host_info.host_arch, releasever)
         install_cmd = "dpkg -l zstack-release || dpkg -i /opt/zstack-release_{}_all.deb".format(releasever)
+    if not os.path.exists(src_pkg):
+        pkg_type = 'rpm' if is_rpm else 'deb'
+        error(("ERROR: Cannot find zstack-release {0} package for target host "
+               "{1} ({2}) in management node repository: {3}. Please make "
+               "sure the local repository matches the target host OS package "
+               "type and release version.").format(
+                   pkg_type, host_post_info.host, host_info.ansible_distribution,
+                   src_pkg))
     copy_arg = CopyArg()
     copy_arg.src = src_pkg
     copy_arg.dest = '/opt'
